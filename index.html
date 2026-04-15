@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KinestIA Demo Exportable</title>
+  <style>
+    :root{
+      --bg:#f5f7fb;
+      --panel:#ffffff;
+      --text:#142033;
+      --muted:#667085;
+      --primary:#111827;
+      --primary-2:#1f2937;
+      --soft:#eef2f7;
+      --line:#dbe3ef;
+      --ok:#dcfce7;
+      --warn:#fef3c7;
+      --bad:#fee2e2;
+      --shadow:0 14px 40px rgba(15,23,42,.08);
+      --radius:22px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter,Segoe UI,Arial,sans-serif;
+      background:radial-gradient(circle at top left, rgba(15,23,42,.05), transparent 30%), linear-gradient(180deg,#f8fafc 0%,#eef2ff 100%);
+      color:var(--text);
+    }
+    .screen{min-height:100vh}
+    .hidden{display:none !important}
+    .login{
+      display:grid;grid-template-columns:1.15fr .85fr;gap:24px;max-width:1320px;margin:0 auto;padding:28px;
+      min-height:100vh;align-items:center;
+    }
+    .hero{
+      background:linear-gradient(135deg,#020617 0%,#111827 50%,#1f2937 100%);
+      color:#fff;padding:40px;border-radius:36px;box-shadow:var(--shadow);
+      min-height:680px;display:flex;flex-direction:column;justify-content:space-between;
+    }
+    .hero h1{font-size:56px;line-height:1.05;margin:10px 0 12px}
+    .hero p{color:#d1d5db;line-height:1.7}
+    .badge{
+      display:inline-block;padding:8px 14px;border-radius:999px;font-size:12px;font-weight:600;
+      background:#e5e7eb;color:#334155
+    }
+    .badge.dark{background:rgba(255,255,255,.1);color:#fff}
+    .card{
+      background:var(--panel);border:1px solid var(--line);border-radius:36px;box-shadow:var(--shadow)
+    }
+    .card .head{padding:26px 28px 10px}
+    .card .body{padding:0 28px 28px}
+    h2,h3{margin:0}
+    .sub{color:var(--muted);font-size:14px;line-height:1.6}
+    .field{margin-bottom:14px}
+    .input, .textarea{
+      width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:18px;
+      outline:none;background:#fff;font-size:14px;color:var(--text)
+    }
+    .textarea{min-height:120px;resize:vertical}
+    .btn{
+      border:none;background:var(--primary);color:#fff;padding:13px 18px;border-radius:18px;
+      font-weight:600;cursor:pointer
+    }
+    .btn.alt{background:#fff;color:var(--text);border:1px solid var(--line)}
+    .btn.soft{background:var(--soft);color:var(--text)}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+    .topbar{
+      position:sticky;top:0;z-index:5;background:rgba(255,255,255,.85);backdrop-filter: blur(12px);
+      border-bottom:1px solid var(--line);padding:18px 24px;display:flex;justify-content:space-between;align-items:center
+    }
+    .app{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
+    .sidebar{
+      border-right:1px solid var(--line);background:rgba(255,255,255,.8);padding:16px
+    }
+    .brand{
+      background:linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#334155 100%);
+      color:#fff;border-radius:28px;padding:20px;margin-bottom:16px
+    }
+    .brand h3{font-size:24px}
+    .nav button{
+      width:100%;text-align:left;padding:14px 16px;border-radius:18px;border:none;background:#fff;margin-bottom:8px;
+      cursor:pointer;color:var(--text);font-weight:600;border:1px solid var(--line)
+    }
+    .nav button.active{background:#0f172a;color:#fff;border-color:#0f172a}
+    .main{padding:24px}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+    .grid{display:grid;gap:18px}
+    .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .metric{
+      border:1px solid var(--line);border-radius:24px;padding:22px;background:#fff
+    }
+    .metric .num{font-size:34px;font-weight:700}
+    .panel{background:#fff;border:1px solid var(--line);border-radius:28px;padding:22px}
+    .panel h3{margin-bottom:6px}
+    .soft{background:var(--soft)}
+    .student-card,.user-card{
+      padding:18px;border:1px solid var(--line);border-radius:24px;background:#f8fafc;cursor:pointer
+    }
+    .student-card.active,.user-card.active{background:#0f172a;color:#fff;border-color:#0f172a}
+    .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .progress{height:10px;background:#e5e7eb;border-radius:999px;overflow:hidden}
+    .progress > span{display:block;height:100%;background:#0f172a}
+    .list{display:grid;gap:10px}
+    .item{
+      padding:14px;border-radius:18px;border:1px solid var(--line);background:#fff
+    }
+    .status-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .tabbar{
+      display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:var(--soft);
+      padding:6px;border-radius:18px;margin-bottom:14px
+    }
+    .tabbar button{
+      padding:10px;border-radius:14px;border:none;background:transparent;font-weight:600;cursor:pointer
+    }
+    .tabbar button.active{background:#fff;border:1px solid var(--line)}
+    .mobile-frame{
+      width:375px;border:10px solid #0f172a;border-radius:36px;background:#0f172a;padding:8px;box-shadow:var(--shadow);margin:0 auto
+    }
+    .mobile-inner{background:#f8fafc;border-radius:28px;overflow:hidden}
+    .mobile-header{padding:14px 16px;border-bottom:1px solid var(--line);background:#fff}
+    .mobile-body{height:690px;overflow:auto;padding:16px}
+    .mobile-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);background:#fff;padding:8px}
+    .mobile-nav button{border:none;background:transparent;padding:8px;font-size:11px;cursor:pointer}
+    .mobile-nav button.active{background:#0f172a;color:#fff;border-radius:12px}
+    .small{font-size:12px;color:var(--muted)}
+    .export-line{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    .warning{
+      padding:14px;border-radius:18px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412
+    }
+
+    .legal-note{
+      margin-top:18px;padding:14px 16px;border-radius:18px;
+      background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);
+      color:#e5e7eb;font-size:12px;line-height:1.6
+    }
+
+    @media (max-width:1100px){
+      .login{grid-template-columns:1fr}
+      .app{grid-template-columns:1fr}
+      .sidebar{display:none}
+      .g4,.g3,.g2,.status-grid{grid-template-columns:1fr}
+      .hero h1{font-size:42px}
+    }
+  </style>
+</head>
+<body>
+  <div id="loginScreen" class="screen">
+    <div class="login">
+      <section class="hero">
+        <div>
+          <span class="badge dark">Producto para sustentación de maestría</span>
+          <h1>KinestIA</h1>
+          <p style="font-size:20px">Pedagogía corporal inteligente para arte, educación física y deporte.</p>
+          <p>
+            Esta versión integra un caso realista completo: diagnóstico, planeación con IA, ejecución,
+            seguimiento, evaluación y reporte final, todo conectado sobre un mismo estudiante para demostrar
+            viabilidad pedagógica y funcional.
+          </p>
+          <p>
+            Incluye tres perfiles de ingreso, casos filtrados por usuario y cierre de sesión para volver al
+            login cuando quieras cambiar de cuenta.
+          </p>
+        </div>
+        <div class="grid g3">
+          <div class="item" style="background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12);color:#fff">
+            <strong>Diagnóstico</strong><div class="small" style="color:#d1d5db">Test motriz y lectura del perfil inicial</div>
+          </div>
+          <div class="item" style="background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12);color:#fff">
+            <strong>Planeación</strong><div class="small" style="color:#d1d5db">Secuencia didáctica generada desde datos</div>
+          </div>
+          <div class="item" style="background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12);color:#fff">
+            <strong>Reporte</strong><div class="small" style="color:#d1d5db">Síntesis final lista para presentar</div>
+          </div>
+        </div>
+        <div class="legal-note">
+          Todos los derechos están reservados. Este producto ha sido desarrollado para la sustentación de Maestría en Educación de la Universidad El Bosque, Bogotá, Colombia.
+        </div>
+      </section>
+      <section class="card">
+        <div class="head">
+          <h2>Ingresar al demo</h2>
+          <div class="sub">Escoge el usuario, entra a su caso y luego puedes cerrar sesión para volver al login</div>
+        </div>
+        <div class="body">
+          <div id="userCards" class="list"></div>
+          <div class="panel" style="margin-top:16px">
+            <strong>Modo de acceso</strong>
+            <div class="sub" style="margin-top:6px">
+              Esta demo no requiere contraseña real. El acceso se habilita seleccionando uno de los tres perfiles de trabajo del proyecto.
+            </div>
+          </div>
+          <div style="margin-top:16px">
+            <button id="loginBtn" class="btn" style="width:100%" onclick="enterApp()" disabled>Ingresar con el perfil seleccionado</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="appScreen" class="screen hidden">
+    <div class="topbar">
+      <div>
+        <div style="font-size:28px;font-weight:700">Caso integral totalmente funcional</div>
+        <div class="sub" id="topbarSub">Caso cargado</div>
+      </div>
+      <div class="row" style="flex-wrap:wrap;justify-content:flex-end">
+        <span class="badge">Demo académica operativa</span>
+        <span class="badge" id="userBadge">Usuario activo</span>
+        <button class="btn alt" onclick="toggleMobile()">Ver móvil</button>
+        <button class="btn alt" onclick="logout()">Cerrar sesión</button>
+      </div>
+    </div>
+
+    <div id="desktopApp" class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div style="font-size:13px;opacity:.9">Pedagogía corporal inteligente</div>
+          <h3>KinestIA</h3>
+        </div>
+        <div class="nav" id="nav"></div>
+        <div class="panel soft" style="margin-top:16px">
+          <strong>IA explicable y ética</strong>
+          <div class="sub" style="margin-top:8px">El sistema interpreta patrones y propone acciones, pero la decisión final sigue siendo del docente o entrenador.</div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="toolbar">
+          <button class="btn" onclick="setView('diagnostico')">1. Diagnóstico</button>
+          <button class="btn alt" onclick="setView('planeacion')">2. Planeación</button>
+          <button class="btn alt" onclick="setView('seguimiento')">3. Seguimiento</button>
+          <button class="btn alt" onclick="setView('evaluacion')">4. Evaluación</button>
+          <button class="btn alt" onclick="setView('reportes')">5. Reporte final</button>
+        </div>
+        <div id="view"></div>
+      </main>
+    </div>
+
+    <div id="mobileApp" class="hidden" style="padding:24px">
+      <div class="mobile-frame">
+        <div class="mobile-inner">
+          <div class="mobile-header">
+            <div style="font-weight:700">KinestIA</div>
+            <div class="small">Vista móvil · caso integral</div>
+          </div>
+          <div class="mobile-body" id="mobileView"></div>
+          <div class="mobile-nav" id="mobileNav"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const modules = [
+      { id: "inicio", label: "Inicio" },
+      { id: "diagnostico", label: "Diagnóstico" },
+      { id: "planeacion", label: "Planeación IA" },
+      { id: "seguimiento", label: "Seguimiento" },
+      { id: "evaluacion", label: "Evaluación" },
+      { id: "asistente", label: "Asistente" },
+      { id: "reportes", label: "Reportes" },
+    ];
+
+    const userProfiles = [
+      {
+        id: "david",
+        name: "David Rivera Castro",
+        role: "Entrenador deportivo",
+        caseIds: [3],
+        loginHint: "Perfil orientado a entrenamiento y seguimiento de rendimiento",
+      },
+      {
+        id: "alejandro",
+        name: "Alejandro Salazar González",
+        role: "Maestro en artes plásticas",
+        caseIds: [1],
+        loginHint: "Perfil orientado a gesto, trazo y desarrollo motriz en artes",
+      },
+      {
+        id: "liseth",
+        name: "Liseth Camila Martínez Aguilón",
+        role: "Educadora deportiva",
+        caseIds: [2],
+        loginHint: "Perfil orientado a educación física y acompañamiento formativo",
+      },
+    ];
+
+    const initialStudents = [
+      {
+        id: 1, name: "Sofía Rojas", age: 11, grade: "5°", area: "Artes plásticas", status: "Caso demostrativo activo", risk: "Medio",
+        notes: "Estudiante con buena disposición frente a tareas creativas. Requiere fortalecimiento en lateralidad, ritmo y coordinación óculo-manual en secuencias prolongadas.",
+        diagnosis: { equilibrio: 76, coordinacion: 82, ritmo: 64, lateralidad: 61, precision: 79, expresion: 88, controlPostural: 78, orientacion: 72 },
+        progress: [{label:"Sem 1",score:58},{label:"Sem 2",score:63},{label:"Sem 3",score:66},{label:"Sem 4",score:72}],
+        evaluation: { controlPostural: 86, precisionMotriz: 72, lateralidad: 61, expresionGesto: 88 },
+        sessions: [
+          { id:1, title:"Exploración inicial de gesto y trazo", summary:"Se observó buena expresividad, pero fluctuación en alternancia de mano y control rítmico." },
+          { id:2, title:"Secuencia de estaciones corporales", summary:"Mejora leve en orientación espacial. Persiste dificultad en lateralidad cuando cambia la velocidad." }
+        ],
+      },
+      {
+        id: 2, name: "Mateo Díaz", age: 10, grade: "4°", area: "Educación física", status: "Seguimiento activo", risk: "Bajo",
+        notes: "Buen control postural y coordinación dinámica; requiere trabajo específico de ritmo.",
+        diagnosis: { equilibrio: 80, coordinacion: 84, ritmo: 69, lateralidad: 75, precision: 74, expresion: 72, controlPostural: 83, orientacion: 78 },
+        progress: [{label:"Sem 1",score:61},{label:"Sem 2",score:67},{label:"Sem 3",score:70},{label:"Sem 4",score:75}],
+        evaluation: { controlPostural: 88, precisionMotriz: 78, lateralidad: 75, expresionGesto: 70 },
+        sessions: [],
+      },
+      {
+        id: 3, name: "Valentina Ruiz", age: 13, grade: "7°", area: "Entrenamiento deportivo", status: "Alerta de progreso", risk: "Medio",
+        notes: "Estancamiento en equilibrio y velocidad de reacción durante dos semanas.",
+        diagnosis: { equilibrio: 67, coordinacion: 79, ritmo: 73, lateralidad: 76, precision: 81, expresion: 68, controlPostural: 71, orientacion: 74 },
+        progress: [{label:"Sem 1",score:62},{label:"Sem 2",score:64},{label:"Sem 3",score:64},{label:"Sem 4",score:65}],
+        evaluation: { controlPostural: 74, precisionMotriz: 80, lateralidad: 76, expresionGesto: 68 },
+        sessions: [],
+      }
+    ];
+
+    const activityBank = {
+      "Artes plásticas": [
+        "Trazos gestuales con cambio de mano y apoyo corporal",
+        "Estaciones de dibujo en gran formato con desplazamientos dirigidos",
+        "Secuencia de gesto, pausa, observación y corrección guiada",
+      ],
+      "Educación física": [
+        "Circuito de líneas, saltos y cambios de dirección por color",
+        "Juego de espejo con ritmo, lateralidad y base estable",
+        "Reto por estaciones con apoyo visual y consignas cortas",
+      ],
+      "Entrenamiento deportivo": [
+        "Secuencia reactiva con conos y señales de respuesta rápida",
+        "Trabajo de base, equilibrio y desplazamiento técnico progresivo",
+        "Ronda de ejecución técnica con retroalimentación inmediata",
+      ],
+    };
+
+    const apiStatus = { frontend: "Activo", backend: "Simulado listo", openai: "Integrable por API" };
+
+    const state = {
+      entered: false,
+      active: "inicio",
+      mobile: false,
+      currentUserId: "",
+      students: structuredClone(initialStudents),
+      selectedStudentId: 1,
+      savedDiagnosis: false,
+      savedEvaluation: false,
+      planFocus: "Fortalecer lateralidad, ritmo y coordinación óculo-manual",
+      assistantPrompt: "Propón una actividad breve para lateralidad y coordinación en el caso activo.",
+      assistantReply: "",
+      plan: null,
+      reportText: "El informe aún no ha sido generado. Ajusta diagnóstico, planeación, seguimiento y evaluación para consolidar el caso.",
+      tabEval: "rubrica",
+    };
+
+    function averageDiagnosis(diagnosis){
+      const values = Object.values(diagnosis||{});
+      return Math.round(values.reduce((a,b)=>a+b,0)/values.length);
+    }
+    function currentUser(){
+      return userProfiles.find(u => u.id === state.currentUserId) || userProfiles[0];
+    }
+    function visibleStudents(){
+      const user = currentUser();
+      const matched = state.students.filter(s => user.caseIds.includes(s.id));
+      return matched.length ? matched : state.students.slice(0,1);
+    }
+    function selectedStudent(){
+      const visible = visibleStudents();
+      return visible.find(s=>s.id===state.selectedStudentId) || visible[0];
+    }
+    function buildPlan(student, focus){
+      const lowAreas = Object.entries(student.diagnosis).sort((a,b)=>a[1]-b[1]).slice(0,3).map(([key])=>key);
+      const lowMap = {
+        ritmo:"ritmo y secuenciación motriz", lateralidad:"lateralidad y alternancia funcional",
+        coordinacion:"coordinación dinámica", precision:"precisión motriz", equilibrio:"equilibrio dinámico",
+        controlPostural:"control postural", orientacion:"orientación espacial", expresion:"expresión corporal y gestual"
+      };
+      const priorities = lowAreas.map(k=>lowMap[k]||k).join(", ");
+      const activityList = activityBank[student.area] || activityBank["Educación física"];
+      return {
+        title:`Planeación inteligente para ${student.name}`,
+        focus,
+        objective:`Fortalecer ${priorities} mediante una secuencia didáctica contextualizada en ${student.area.toLowerCase()} con apoyo de observación estructurada y retroalimentación formativa.`,
+        start:"Activación breve con consigna motriz visible, demostración docente y reconocimiento de punto de partida individual.",
+        development:activityList,
+        closing:"Cierre con autoevaluación guiada, observación docente y registro de avance por criterio.",
+        criteria:[
+          "Mantiene control corporal durante la secuencia",
+          "Responde a la consigna con progresiva precisión",
+          "Integra gesto, dirección y corrección tras retroalimentación",
+          "Muestra seguridad y comprensión del objetivo motor",
+        ],
+        aiSuggestion:
+          student.area==="Artes plásticas"
+          ? "Incorporar una pausa intermedia para observar la alternancia entre mano dominante y no dominante durante el trazo corporal."
+          : student.area==="Educación física"
+          ? "Usar marcas visuales simples y secuencias cortas antes de aumentar la complejidad del circuito."
+          : "Ajustar la carga técnica con repeticiones breves y controladas antes de exigir velocidad máxima."
+      };
+    }
+    function buildAssistantReply(student,prompt){
+      const text = prompt.toLowerCase();
+      if(text.includes("rúbrica") || text.includes("rubrica")){
+        return `Rúbrica breve para ${student.name}:\n1. Control postural: mantiene base estable y corrige desequilibrios.\n2. Coordinación: integra movimientos sin perder la secuencia.\n3. Lateralidad: reconoce y alterna lados con intención.\n4. Retroalimentación: ajusta su ejecución después de la orientación docente.`;
+      }
+      if(text.includes("ritmo")){
+        return `Interpretación pedagógica: en ${student.name} el ritmo aún requiere apoyos externos. Se recomienda trabajar con pulsos visibles, consignas breves, desplazamientos en espejo y secuencias de repetición corta antes de complejizar.`;
+      }
+      if(text.includes("arte") || text.includes("plástica") || text.includes("plasticas")){
+        return `Adaptación para artes plásticas: combina gesto amplio, trazo en gran formato, cambio de mano, desplazamiento corto entre estaciones y observación del esquema corporal. Evalúa intención del gesto, precisión y control postural.`;
+      }
+      return `Sugerencia para ${student.name}: diseña una secuencia de 3 momentos. Inicio con activación y demostración, desarrollo con dos tareas progresivas centradas en ${student.diagnosis.lateralidad < 70 ? "lateralidad" : "coordinación"} y cierre con retroalimentación inmediata. Mantén la decisión pedagógica en manos del docente.`;
+    }
+    function buildReportText(student, plan){
+      const avg = averageDiagnosis(student.diagnosis);
+      const latest = student.progress[student.progress.length - 1]?.score || avg;
+      return `Informe consolidado del caso\n\nEstudiante: ${student.name}\nEdad: ${student.age} años\nÁrea principal: ${student.area}\nCurso: ${student.grade}\n\n1. Diagnóstico inicial\nEl caso presenta un promedio diagnóstico de ${avg}%. Los focos prioritarios se concentran en lateralidad (${student.diagnosis.lateralidad}%) y ritmo (${student.diagnosis.ritmo}%), mientras que los componentes de expresión y precisión muestran mejor desempeño relativo.\n\n2. Planeación implementada\nSe generó una planeación con énfasis en ${plan.focus.toLowerCase()}. La secuencia integró inicio guiado, actividades progresivas y cierre con observación estructurada y autoevaluación.\n\n3. Seguimiento del proceso\nHasta el momento se han registrado ${student.sessions.length} sesiones dentro del caso. El último valor de progreso acumulado es ${latest}%, lo que muestra ${latest >= 75 ? "una evolución favorable" : "un proceso aún en consolidación"}.\n\n4. Evaluación actual\nControl postural: ${student.evaluation.controlPostural}%\nPrecisión motriz: ${student.evaluation.precisionMotriz}%\nLateralidad: ${student.evaluation.lateralidad}%\nExpresión del gesto: ${student.evaluation.expresionGesto}%\n\n5. Interpretación pedagógica\nEl caso evidencia potencial claro de mejora cuando la intervención articula consigna breve, modelado docente, práctica progresiva y retroalimentación inmediata. La herramienta tecnológica aporta organización, trazabilidad y lectura comparativa, pero la decisión sigue dependiendo del criterio profesional.\n\n6. Recomendaciones\n- Mantener secuencias cortas con variación gradual.\n- Reforzar lateralidad con tareas específicas de alternancia funcional.\n- Integrar ritmo mediante apoyos visuales o pulsos simples.\n- Repetir observación en una segunda situación didáctica antes de cerrar una conclusión definitiva.\n\n7. Valor del producto\nKinestIA demuestra que un solo caso puede recorrer diagnóstico, planeación, seguimiento, evaluación, asistencia inteligente y reporte final dentro de una experiencia coherente para contextos de educación física, artes plásticas y entrenamiento deportivo.`;
+    }
+    function persist(){
+      localStorage.setItem("kinestia-static-demo-v1", JSON.stringify(state));
+    }
+    function restore(){
+      const saved = localStorage.getItem("kinestia-static-demo-v1");
+      if(saved){
+        try{
+          const data = JSON.parse(saved);
+          Object.assign(state, data);
+        }catch(e){}
+      }
+    }
+    function riskClass(risk){
+      if(risk==="Bajo") return "bajo";
+      if(risk==="Medio") return "medio";
+      return "alto";
+    }
+    function renderUserCards(){
+      const target = document.getElementById("userCards");
+      target.innerHTML = userProfiles.map(user => {
+        const linkedCases = initialStudents.filter(student => user.caseIds.includes(student.id));
+        const selected = state.currentUserId === user.id;
+        return `
+          <div class="user-card ${selected?'active':''}" onclick="selectUser('${user.id}')">
+            <div class="row">
+              <div>
+                <div style="font-size:18px;font-weight:700">${user.name}</div>
+                <div class="small" style="${selected?'color:#cbd5e1':''}">${user.role}</div>
+              </div>
+              <span class="badge ${selected?'dark':''}">${linkedCases.length} caso</span>
+            </div>
+            <div class="small" style="margin-top:10px;${selected?'color:#e2e8f0':''}">${user.loginHint}</div>
+            <div class="small" style="margin-top:8px;${selected?'color:#cbd5e1':''}">
+              Caso asignado: ${linkedCases.map(student => `${student.name} · ${student.area}`).join(" / ")}
+            </div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("loginBtn").disabled = !state.currentUserId;
+    }
+    function selectUser(id){
+      state.currentUserId = id;
+      persist();
+      renderUserCards();
+    }
+    function enterApp(){
+      const user = currentUser();
+      state.selectedStudentId = user.caseIds[0];
+      state.entered = true;
+      state.active = "inicio";
+      persist();
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+      render();
+    }
+    function logout(){
+      state.entered = false;
+      state.mobile = false;
+      state.active = "inicio";
+      persist();
+      document.getElementById("appScreen").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+      renderUserCards();
+    }
+    function setView(id){ state.active=id; persist(); render(); }
+    function toggleMobile(){ state.mobile=!state.mobile; render(); }
+
+    function navHTML(targetId="nav", mobile=false){
+      const target = document.getElementById(targetId);
+      target.innerHTML = modules
+        .filter(m => !mobile || ["inicio","diagnostico","planeacion","seguimiento","reportes"].includes(m.id))
+        .map(m => `<button class="${state.active===m.id?'active':''}" onclick="setView('${m.id}')">${m.label}</button>`)
+        .join("");
+    }
+
+    function studentSelectorHTML(){
+      const visible = visibleStudents();
+      return `
+        <div class="panel">
+          <h3>Casos disponibles del usuario</h3>
+          <div class="sub">El perfil activo solo visualiza los casos que le corresponden</div>
+          <div class="grid g3" style="margin-top:14px">
+            ${visible.map(s => `
+              <div class="student-card ${state.selectedStudentId===s.id?'active':''}" onclick="selectStudent(${s.id})">
+                <div class="row">
+                  <div>
+                    <div style="font-weight:700">${s.name}</div>
+                    <div class="small" style="${state.selectedStudentId===s.id?'color:#cbd5e1':''}">${s.area} · ${s.grade}</div>
+                  </div>
+                  <span class="risk ${state.selectedStudentId===s.id?'':' '+riskClass(s.risk)}">${s.risk}</span>
+                </div>
+                <div class="small" style="margin-top:10px;${state.selectedStudentId===s.id?'color:#e2e8f0':''}">${s.notes}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectStudent(id){
+      state.selectedStudentId = id;
+      const s = selectedStudent();
+      state.plan = buildPlan(s, state.plan?.focus || state.planFocus);
+      state.assistantReply = buildAssistantReply(s, state.assistantPrompt);
+      persist();
+      render();
+    }
+
+    function renderInicio(){
+      const s = selectedStudent();
+      const avg = averageDiagnosis(s.diagnosis);
+      const reportReady = !state.reportText.includes("aún no");
+      return `
+        <div class="grid g2">
+          <div class="panel" style="background:linear-gradient(135deg,#020617 0%,#111827 50%,#1f2937 100%);color:#fff;border:none">
+            <span class="badge dark">Plataforma pedagógica inteligente</span>
+            <h2 style="font-size:46px;line-height:1.05;margin-top:12px">Evaluación, seguimiento y planeación motriz en una sola experiencia.</h2>
+            <p style="color:#d1d5db">${s.name} hace parte del flujo activo de trabajo. La información diagnóstica, la planeación, el seguimiento y la evaluación se articulan para apoyar decisiones pedagógicas con mayor claridad.</p>
+            <div class="export-line">
+              <span class="badge dark">Promedio diagnóstico: ${avg}%</span>
+              <span class="badge dark">Planeación ${state.plan ? 'generada' : 'pendiente'}</span>
+              <span class="badge dark">Reporte ${reportReady ? 'listo' : 'en construcción'}</span>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Resumen del caso activo</h3>
+            <div class="sub">Qué resuelve KinestIA con este estudiante</div>
+            <div class="list" style="margin-top:14px">
+              ${[
+                ["Diagnóstico conectado","Los valores iniciales del estudiante alimentan la lectura pedagógica y el mapa de desempeño."],
+                ["Planeación situada","La secuencia didáctica se genera desde las necesidades más bajas del perfil motriz."],
+                ["Asistente contextual","Las respuestas del asistente se adaptan al área y al estado del estudiante."],
+                ["Reporte final","El informe recoge datos, observaciones, evolución y recomendaciones de intervención."],
+              ].map(([t,d])=>`<div class="item"><strong>${t}</strong><div class="small" style="margin-top:6px">${d}</div></div>`).join("")}
+            </div>
+            <div class="item soft" style="margin-top:14px">
+              <strong>Estado de servicios</strong>
+              <div class="status-grid" style="margin-top:10px">
+                ${Object.entries(apiStatus).map(([k,v])=>`<div class="item"><div class="small">${k}</div><strong>${v}</strong></div>`).join("")}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        ${studentSelectorHTML()}
+
+        <div class="grid g4">
+          ${[
+            [visibleStudents().length, "Casos visibles para el usuario"],
+            [s.sessions.length, "Sesiones registradas del caso"],
+            [avg + "%", "Promedio diagnóstico del caso"],
+            [reportReady ? "Sí" : "En proceso", "Informe consolidado"],
+          ].map(([n,l])=>`<div class="metric"><div class="num">${n}</div><div class="small">${l}</div></div>`).join("")}
+        </div>
+
+        <div class="grid g2">
+          <div class="panel">
+            <h3>Evolución del caso activo</h3>
+            <div class="sub">${s.name} · seguimiento longitudinal con lectura pedagógica</div>
+            <div class="list" style="margin-top:16px">
+              ${s.progress.map((p)=>`<div><div class="row"><span>${p.label}</span><strong>${p.score}%</strong></div><div class="progress"><span style="width:${p.score}%"></span></div></div>`).join("")}
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Actividad del sistema</h3>
+            <div class="sub">Uso funcional en una experiencia de producto realista</div>
+            <div class="list" style="margin-top:16px">
+              ${[
+                ["Diagnóstico",31],
+                ["Planeaciones", state.plan ? 19 : 18],
+                ["Seguimientos", s.sessions.length + 10],
+                ["Informes", reportReady ? 13 : 12],
+              ].map(([n,v])=>`<div><div class="row"><span>${n}</span><strong>${v}</strong></div><div class="progress"><span style="width:${Math.min(100,v*3)}%"></span></div></div>`).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setDiagnosis(key, value){
+      const s = selectedStudent();
+      s.diagnosis[key] = Number(value);
+      state.savedDiagnosis = false;
+      persist();
+      render();
+    }
+
+    function saveDiagnosis(){
+      state.savedDiagnosis = true;
+      state.plan = buildPlan(selectedStudent(), state.planFocus);
+      persist();
+      render();
+    }
+
+    function renderDiagnostico(){
+      const s = selectedStudent();
+      const fields = [
+        ["equilibrio","Equilibrio"],["coordinacion","Coordinación dinámica"],["ritmo","Ritmo"],["lateralidad","Lateralidad"],
+        ["precision","Precisión motriz"],["expresion","Expresión del gesto"],["controlPostural","Control postural"],["orientacion","Orientación espacial"]
+      ];
+      return `
+        <div class="grid g2">
+          <div class="panel">
+            <h3>Ficha diagnóstica funcional</h3>
+            <div class="sub">Los cambios aquí impactan planeación, seguimiento, evaluación y reporte</div>
+            <div class="item soft" style="margin-top:16px">
+              <div class="row">
+                <div>
+                  <div style="font-size:22px;font-weight:700">${s.name}</div>
+                  <div class="small">${s.area} · ${s.age} años · ${s.grade}</div>
+                </div>
+                <span class="risk ${riskClass(s.risk)}">${s.risk}</span>
+              </div>
+              <div class="small" style="margin-top:10px">${s.notes}</div>
+            </div>
+
+            <div class="grid g2" style="margin-top:16px">
+              ${fields.map(([key,label])=>`
+                <div class="item">
+                  <div class="row"><span>${label}</span><strong>${s.diagnosis[key]}%</strong></div>
+                  <input type="range" min="40" max="100" value="${s.diagnosis[key]}" oninput="setDiagnosis('${key}', this.value)" style="width:100%;margin-top:10px" />
+                </div>
+              `).join("")}
+            </div>
+
+            <div class="export-line">
+              <button class="btn" onclick="saveDiagnosis()">Guardar diagnóstico</button>
+              <span class="badge">Promedio actual: ${averageDiagnosis(s.diagnosis)}%</span>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Mapa de desempeño motriz</h3>
+            <div class="sub">Lectura rápida del perfil para orientar decisiones didácticas</div>
+            <div class="list" style="margin-top:16px">
+              ${[
+                ["Equilibrio",s.diagnosis.equilibrio],["Coordinación",s.diagnosis.coordinacion],["Ritmo",s.diagnosis.ritmo],
+                ["Lateralidad",s.diagnosis.lateralidad],["Precisión",s.diagnosis.precision],["Expresión",s.diagnosis.expresion],
+              ].map(([n,v])=>`<div><div class="row"><span>${n}</span><strong>${v}%</strong></div><div class="progress"><span style="width:${v}%"></span></div></div>`).join("")}
+            </div>
+            <div class="item soft" style="margin-top:16px">
+              La IA prioriza los puntajes más bajos del caso activo para construir una planeación situada y sugerencias de intervención con foco en mejora real.
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updatePlanFocus(v){
+      state.planFocus = v;
+      if(state.plan) state.plan.focus = v;
+      persist();
+    }
+    function generatePlan(){
+      const s = selectedStudent();
+      const btns = document.querySelectorAll('[data-plan-btn]');
+      btns.forEach(b=>b.disabled=true);
+      setTimeout(()=>{
+        state.plan = buildPlan(s, state.planFocus);
+        persist();
+        state.active = "seguimiento";
+        render();
+      }, 550);
+    }
+    function exportPlan(){
+      const p = state.plan;
+      const content = `${p.title}\n\nObjetivo:\n${p.objective}\n\nInicio:\n${p.start}\n\nDesarrollo:\n- ${p.development.join("\n- ")}\n\nCierre:\n${p.closing}\n\nCriterios:\n- ${p.criteria.join("\n- ")}\n\nSugerencia IA:\n${p.aiSuggestion}`;
+      downloadText(`plan-${selectedStudent().name.replace(/\s+/g,"-").toLowerCase()}.txt`, content, "text/plain;charset=utf-8");
+    }
+    function downloadText(filename, content, mime){
+      const blob = new Blob([content], {type:mime});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href=url;a.download=filename;
+      document.body.appendChild(a);a.click();a.remove();
+      URL.revokeObjectURL(url);
+    }
+    function exportCaseJson(){
+      downloadText(
+        `caso-${selectedStudent().name.replace(/\s+/g,"-").toLowerCase()}.json`,
+        JSON.stringify({ student:selectedStudent(), plan:state.plan, assistantPrompt:state.assistantPrompt, assistantReply:state.assistantReply, reportText:state.reportText }, null, 2),
+        "application/json;charset=utf-8"
+      );
+    }
+
+    function renderPlaneacion(){
+      const s = selectedStudent();
+      const p = state.plan || buildPlan(s, state.planFocus);
+      state.plan = p;
+      return `
+        <div class="grid g2">
+          <div class="panel">
+            <h3>Generador real de planeación</h3>
+            <div class="sub">La salida depende del diagnóstico del caso activo</div>
+            <div class="grid g2" style="margin-top:16px">
+              <input class="input" value="${p.focus}" oninput="updatePlanFocus(this.value)" />
+              <input class="input" value="${s.grade}" readonly />
+              <input class="input" value="${s.area}" readonly />
+              <input class="input" value="60 minutos" readonly />
+            </div>
+            <textarea class="textarea" readonly style="margin-top:14px">Contexto: ${s.name}, ${s.area}, ${s.age} años. Necesidades actuales: lateralidad ${s.diagnosis.lateralidad}%, ritmo ${s.diagnosis.ritmo}%, coordinación ${s.diagnosis.coordinacion}%. Se busca una secuencia activa, evaluable y segura.</textarea>
+            <div class="grid g2" style="margin-top:14px">
+              <button class="btn" data-plan-btn onclick="generatePlan()">Generar planeación con IA</button>
+              <button class="btn alt" onclick="exportPlan()">Exportar planeación</button>
+            </div>
+            <div class="item soft" style="margin-top:14px">
+              <strong>Variables conectadas</strong>
+              <div class="export-line">
+                ${["Diagnóstico","Área","Edad","Necesidades prioritarias","Criterios de evaluación","Recomendación IA"].map(x=>`<span class="badge">${x}</span>`).join("")}
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>${p.title}</h3>
+            <div class="sub">Planeación generada y lista para registrar en el caso</div>
+            <div class="item" style="margin-top:16px">
+              <strong>Objetivo general</strong>
+              <div class="small" style="margin-top:8px">${p.objective}</div>
+            </div>
+            <div class="grid g2" style="margin-top:16px">
+              <div class="item">
+                <strong>Inicio</strong>
+                <div class="small" style="margin-top:8px">${p.start}</div>
+              </div>
+              <div class="item">
+                <strong>Cierre</strong>
+                <div class="small" style="margin-top:8px">${p.closing}</div>
+              </div>
+            </div>
+            <div class="item" style="margin-top:16px">
+              <strong>Desarrollo</strong>
+              <div class="list" style="margin-top:10px">${p.development.map(x=>`<div class="small">• ${x}</div>`).join("")}</div>
+            </div>
+            <div class="grid g2" style="margin-top:16px">
+              <div class="item soft">
+                <strong>Criterios de evaluación</strong>
+                <div class="list" style="margin-top:10px">${p.criteria.map(x=>`<div class="small">• ${x}</div>`).join("")}</div>
+              </div>
+              <div class="item soft">
+                <strong>Recomendación IA</strong>
+                <div class="small" style="margin-top:8px">${p.aiSuggestion}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addSession(){
+      const s = selectedStudent();
+      const last = s.progress[s.progress.length-1]?.score || averageDiagnosis(s.diagnosis);
+      const next = Math.min(100, last+3);
+      s.sessions.push({
+        id: s.sessions.length + 1,
+        title: `Sesión aplicada ${s.sessions.length + 1}`,
+        summary: s.area==="Artes plásticas"
+          ? "Se registró mejor control del gesto en trayectorias amplias y mayor conciencia de lateralidad con apoyo visual."
+          : s.area==="Educación física"
+          ? "La secuencia mostró mayor estabilidad en cambios de dirección y mejor respuesta a consignas breves."
+          : "Se evidenció mejor control técnico en ejecuciones cortas con retroalimentación inmediata."
+      });
+      s.progress.push({label:`Sem ${s.progress.length+1}`, score:next});
+      persist(); render();
+    }
+
+    function renderSeguimiento(){
+      const s = selectedStudent();
+      return `
+        <div class="grid g2">
+          <div class="panel">
+            <h3>Seguimiento conectado al caso</h3>
+            <div class="sub">Las sesiones y el progreso se actualizan desde la interacción del prototipo</div>
+            <div class="list" style="margin-top:16px">
+              ${s.progress.map(p=>`<div><div class="row"><span>${p.label}</span><strong>${p.score}%</strong></div><div class="progress"><span style="width:${p.score}%"></span></div></div>`).join("")}
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Bitácora del caso</h3>
+            <div class="sub">Sesiones registradas</div>
+            <div class="list" style="margin-top:16px">
+              ${s.sessions.map(se=>`<div class="item"><strong>${se.title}</strong><div class="small" style="margin-top:8px">${se.summary}</div></div>`).join("")}
+            </div>
+            <div style="margin-top:14px"><button class="btn" onclick="addSession()">Registrar nueva sesión y actualizar progreso</button></div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:18px">
+          <h3>Lectura inteligente de seguimiento</h3>
+          <div class="sub">Resumen automático generado desde el historial del caso</div>
+          <div class="list" style="margin-top:16px">
+            <div class="item">Se observa progresión sostenida en ${s.name} con un promedio actual de ${averageDiagnosis(s.diagnosis)}% en su perfil motriz.</div>
+            <div class="item">La prioridad de intervención continúa centrada en lateralidad (${s.diagnosis.lateralidad}%) y ritmo (${s.diagnosis.ritmo}%).</div>
+            <div class="item">El caso muestra mejor respuesta cuando las actividades articulan ${s.area==="Artes plásticas"?"gesto, trazo y desplazamiento":s.area==="Educación física"?"juego, consigna y circuito":"técnica, control y repetición breve"}.</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setEvalTab(t){ state.tabEval=t; render(); }
+    function setEvaluation(key, value){
+      selectedStudent().evaluation[key] = Number(value);
+      state.savedEvaluation = false;
+      persist(); render();
+    }
+    function saveEvaluation(){ state.savedEvaluation = true; persist(); render(); }
+
+    function renderEvaluacion(){
+      const s = selectedStudent();
+      const fields = [
+        ["controlPostural","Control postural"],
+        ["precisionMotriz","Precisión motriz"],
+        ["lateralidad","Lateralidad"],
+        ["expresionGesto","Expresión del gesto"],
+      ];
+      return `
+        <div class="grid g2">
+          <div class="panel">
+            <h3>Evaluación multimodal operativa</h3>
+            <div class="sub">Modifica criterios y guarda la valoración para alimentar el reporte</div>
+            <div class="tabbar">
+              <button class="${state.tabEval==='rubrica'?'active':''}" onclick="setEvalTab('rubrica')">Rúbrica</button>
+              <button class="${state.tabEval==='lista'?'active':''}" onclick="setEvalTab('lista')">Lista de chequeo</button>
+              <button class="${state.tabEval==='narrativa'?'active':''}" onclick="setEvalTab('narrativa')">Informe narrativo</button>
+            </div>
+            ${state.tabEval==='rubrica' ? `
+              <div class="list">
+                ${fields.map(([key,label])=>`
+                  <div class="item">
+                    <div class="row"><div><strong>${label}</strong><div class="small">Editable dentro del caso</div></div><span class="badge">${s.evaluation[key]}%</span></div>
+                    <input type="range" min="40" max="100" value="${s.evaluation[key]}" oninput="setEvaluation('${key}', this.value)" style="width:100%;margin-top:10px" />
+                  </div>`).join("")}
+                <button class="btn" onclick="saveEvaluation()">Guardar evaluación del caso</button>
+              </div>
+            ` : state.tabEval==='lista' ? `
+              <div class="list">
+                ${[
+                  "Mantiene postura estable durante la tarea.",
+                  "Ejecuta cambios de mano con control aceptable.",
+                  "Responde a consignas espaciales y direccionales.",
+                  "Integra movimiento y producción visual con intención expresiva.",
+                ].map(x=>`<div class="item">${x}</div>`).join("")}
+              </div>
+            ` : `
+              <div class="item soft">${s.name} evidencia avance progresivo en control gestual y precisión en tareas que articulan trazo y desplazamiento. Persiste necesidad de fortalecer lateralidad en condiciones de alternancia rápida y variación rítmica. Se recomienda mantener secuencias breves, modelado previo y retroalimentación inmediata.</div>
+            `}
+          </div>
+
+          <div class="panel">
+            <h3>Validación y coherencia</h3>
+            <div class="sub">El sistema compara evaluación, diagnóstico y progreso histórico</div>
+            <div class="list" style="margin-top:16px">
+              ${[
+                ["Consistencia entre diagnóstico y evaluación", Math.abs(s.diagnosis.lateralidad - s.evaluation.lateralidad) < 15 ? "Alta" : "Media"],
+                ["Progreso acumulado del caso", s.progress[s.progress.length-1].score >= 75 ? "Sostenido" : "En desarrollo"],
+                ["Necesidad de verificación humana", "Siempre"],
+              ].map(([n,v])=>`<div class="item"><div class="row"><span>${n}</span><strong>${v}</strong></div></div>`).join("")}
+            </div>
+            <div class="item soft" style="margin-top:16px">
+              <strong>Sugerencia automática</strong>
+              <div class="small" style="margin-top:8px">Antes de cerrar la valoración definitiva, conviene contrastar la lateralidad en una segunda situación didáctica con demanda rítmica moderada. La evidencia actual es suficiente para seguimiento, pero no para una conclusión fija.</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function askAssistant(){
+      const s = selectedStudent();
+      setTimeout(()=>{ state.assistantReply = buildAssistantReply(s, state.assistantPrompt); persist(); render(); }, 450);
+    }
+    function setPrompt(v){ state.assistantPrompt = v; persist(); }
+
+    function renderAsistente(){
+      const s = selectedStudent();
+      return `
+        <div class="grid g2">
+          <div class="panel">
+            <h3>Asistente KinestIA contextual</h3>
+            <div class="sub">Responde según el área, el diagnóstico y el estado del caso seleccionado</div>
+            <div class="item soft" style="margin-top:16px">Caso activo: <strong>${s.name}</strong> · ${s.area} · foco actual en lateralidad ${s.diagnosis.lateralidad}% y ritmo ${s.diagnosis.ritmo}%.</div>
+            <textarea class="textarea" style="margin-top:14px" oninput="setPrompt(this.value)">${state.assistantPrompt}</textarea>
+            <div style="margin-top:14px"><button class="btn" onclick="askAssistant()">Consultar al asistente</button></div>
+            <div class="list" style="margin-top:14px">
+              ${[
+                "Propón una rúbrica de control postural.",
+                "Interpreta un resultado bajo en ritmo.",
+                "Adapta esta actividad para artes plásticas.",
+              ].map(q=>`<button class="btn soft" onclick="state.assistantPrompt='${q.replace(/'/g,"\\'")}'; render()" style="text-align:left">${q}</button>`).join("")}
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Respuesta generada</h3>
+            <div class="sub">Salida operativa y editable, anclada al caso demostrativo</div>
+            <div class="item soft" style="white-space:pre-line;margin-top:16px">${state.assistantReply || buildAssistantReply(s, state.assistantPrompt)}</div>
+            <div class="grid g3" style="margin-top:16px">
+              ${[
+                ["Caso activo", s.name.split(" ")[0]],
+                ["Incluye contexto", "Sí"],
+                ["Requiere validación humana", "Siempre"],
+              ].map(([n,v])=>`<div class="item"><div class="small">${n}</div><strong>${v}</strong></div>`).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function generateReport(){
+      const s = selectedStudent();
+      setTimeout(()=>{
+        state.reportText = buildReportText(s, state.plan);
+        state.active = "reportes";
+        persist();
+        render();
+      }, 650);
+    }
+    function exportReport(){
+      downloadText(`reporte-${selectedStudent().name.replace(/\s+/g,"-").toLowerCase()}.txt`, state.reportText, "text/plain;charset=utf-8");
+    }
+
+    function renderReportes(){
+      const s = selectedStudent();
+      return `
+        <div class="panel">
+          <h3>Centro de reportes funcional</h3>
+          <div class="sub">La salida final consolida el caso completo en un solo documento narrativo</div>
+          <div class="grid g4" style="margin-top:16px">
+            ${[
+              ["Informe individual","Síntesis de progreso, evaluación y recomendaciones del caso"],
+              ["Informe pedagógico","Decisiones didácticas y próximos pasos"],
+              ["Reporte para acudientes","Lenguaje claro y comprensible"],
+              ["Reporte institucional","Hallazgos relevantes para validación del producto"],
+            ].map(([t,d])=>`
+              <div class="item soft">
+                <strong>${t}</strong>
+                <div class="small" style="margin-top:8px">${d}</div>
+                <div style="margin-top:12px"><button class="btn alt" onclick="generateReport()">Generar</button></div>
+              </div>`).join("")}
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:18px">
+          <h3>Informe consolidado del caso</h3>
+          <div class="sub">${s.name} · salida lista para exportación o sustentación</div>
+          <div class="item soft" style="margin-top:16px;white-space:pre-line">${state.reportText}</div>
+          <div class="export-line">
+            <button class="btn" onclick="exportReport()">Descargar informe</button>
+            <button class="btn alt" onclick="exportCaseJson()">Descargar caso JSON</button>
+            <span class="badge">Planeación base: ${state.plan.focus}</span>
+            <span class="badge">Sesiones registradas: ${s.sessions.length}</span>
+            <span class="badge">Último progreso: ${s.progress[s.progress.length-1].score}%</span>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:18px;background:linear-gradient(135deg,#020617 0%,#111827 50%,#1f2937 100%);color:#fff;border:none">
+          <h3>Esta demo ya apunta a producción</h3>
+          <div class="sub" style="color:#d1d5db;margin-top:8px">Además del flujo integral, ahora conserva estado en el navegador, exporta planeaciones e informes y simula una capa de servicios para IA. Es una base coherente para pasar a backend real y despliegue productivo.</div>
+        </div>
+      `;
+    }
+
+    function renderMobile(){
+      const s = selectedStudent();
+      const mv = document.getElementById("mobileView");
+      navHTML("mobileNav", true);
+      mv.innerHTML = state.active==="inicio" ? `
+        <div class="list">
+          <div class="panel" style="background:linear-gradient(135deg,#020617 0%,#111827 50%,#1f2937 100%);color:#fff;border:none">
+            <strong>Caso activo: ${s.name}</strong>
+            <div class="small" style="color:#d1d5db;margin-top:8px">${s.notes}</div>
+          </div>
+          <div class="panel"><div class="small">Promedio diagnóstico</div><div style="font-size:36px;font-weight:700">${averageDiagnosis(s.diagnosis)}%</div></div>
+        </div>
+      ` : state.active==="diagnostico" ? `
+        <div class="panel"><h3>Diagnóstico</h3>
+        ${[
+          ["Equilibrio",s.diagnosis.equilibrio],["Ritmo",s.diagnosis.ritmo],["Lateralidad",s.diagnosis.lateralidad]
+        ].map(([n,v])=>`<div style="margin-top:12px"><div class="row"><span>${n}</span><strong>${v}%</strong></div><div class="progress"><span style="width:${v}%"></span></div></div>`).join("")}
+        </div>
+      ` : state.active==="planeacion" ? `
+        <div class="panel"><h3>Planeación IA</h3><div class="item soft" style="margin-top:12px">${state.plan.objective}</div><div style="margin-top:12px"><button class="btn" onclick="generatePlan()">Regenerar</button></div></div>
+      ` : state.active==="seguimiento" ? `
+        <div class="panel"><h3>Seguimiento</h3><div class="warning">Último progreso registrado: ${s.progress[s.progress.length-1].score}%.</div></div>
+      ` : state.active==="evaluacion" ? `
+        <div class="panel"><h3>Evaluación</h3>
+        <div class="list" style="margin-top:12px">
+          <div class="item">Control postural: ${s.evaluation.controlPostural}%</div>
+          <div class="item">Precisión motriz: ${s.evaluation.precisionMotriz}%</div>
+          <div class="item">Lateralidad: ${s.evaluation.lateralidad}%</div>
+        </div></div>
+      ` : state.active==="reportes" ? `
+        <div class="panel"><h3>Reporte</h3>
+        <div class="list" style="margin-top:12px">
+          <button class="btn" onclick="generateReport()">Generar informe</button>
+          <button class="btn alt" onclick="exportReport()">Descargar informe</button>
+          <div class="item soft">${state.reportText.slice(0,280)}...</div>
+        </div></div>
+      ` : `<div class="panel"><h3>Asistente</h3><div class="item soft" style="white-space:pre-line;margin-top:12px">${state.assistantReply}</div></div>`;
+    }
+
+    function render(){
+      persist();
+      const s = selectedStudent();
+      if(!s) return;
+      const current = currentUser();
+      const completed = [state.savedDiagnosis, !!state.plan, s.sessions.length > 2, state.savedEvaluation, !state.reportText.includes("aún no")].filter(Boolean).length;
+      document.getElementById("topbarSub").textContent = `${s.name} · ${s.area} · Progreso del caso: ${completed}/5 hitos`;
+      document.getElementById("userBadge").textContent = `${current.name} · ${current.role}`;
+      document.getElementById("desktopApp").classList.toggle("hidden", state.mobile);
+      document.getElementById("mobileApp").classList.toggle("hidden", !state.mobile);
+      navHTML("nav");
+      document.getElementById("view").innerHTML =
+        state.active==="inicio" ? renderInicio() :
+        state.active==="diagnostico" ? renderDiagnostico() :
+        state.active==="planeacion" ? renderPlaneacion() :
+        state.active==="seguimiento" ? renderSeguimiento() :
+        state.active==="evaluacion" ? renderEvaluacion() :
+        state.active==="asistente" ? renderAsistente() :
+        renderReportes();
+      renderMobile();
+    }
+
+    restore();
+    renderUserCards();
+    if(!state.currentUserId) state.currentUserId = "";
+    if(!state.plan) {
+      const visible = visibleStudents();
+      if(visible.length){
+        state.plan = buildPlan(visible[0], state.planFocus);
+      }
+    }
+    if(state.entered){
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+      render();
+    }
+  </script>
+</body>
+</html>
